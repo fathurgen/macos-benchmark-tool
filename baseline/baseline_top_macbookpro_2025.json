@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "cpu_single":   { "type": "time", "unit": "ms", "baseline": 4250 },
+    "cpu_multi":    { "type": "time", "unit": "ms", "baseline": 21500 },
+    "mem_write":    { "type": "time", "unit": "ms", "baseline": 600 },
+    "disk_small_io":{ "type": "time", "unit": "ms", "baseline": 800 },
+
+    "network_ping": { "type": "time", "unit": "ms", "baseline": 25 },
+    "http_head":    { "type": "time", "unit": "ms", "baseline": 50 },
+
+    "disk_seq_write": { "type": "throughput", "unit": "MB/s", "baseline": 6200.0 },
+    "disk_seq_read":  { "type": "throughput", "unit": "MB/s", "baseline": 6300.0 },
+    "host_io":        { "type": "throughput", "unit": "MB/s", "baseline": 900.0 },
+    "docker_io":      { "type": "throughput", "unit": "MB/s", "baseline": 400.0 },
+
+    "gpu_opencl":     { "type": "throughput", "unit": "GB/s", "baseline": 85.0 }
+  },
+  "metadata": {
+    "device": "MacBook Pro 14-inch (M5, 2025)",
+    "source": [
+      "Geekbench 6 (browser.geekbench.com)",
+      "Tom's Hardware (Nov 2025, SSD 6.3 GB/s read)",
+      "Tom's Guide (M5 CPU benchmark leak Oct 2025)"
+    ],
+    "note": "Baseline values represent peak performance of MacBook Pro 14-inch (M5, 2025) \u2014 use as top reference for laptop benchmarks. Values are approximate and unit-normalized for consistency."
+  }
+}

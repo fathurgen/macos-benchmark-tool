@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "cpu_single":   { "type": "time",       "unit": "ms",  "baseline": 800 },
+    "cpu_multi":    { "type": "time",       "unit": "ms",  "baseline": 1200 },
+    "mem_write":    { "type": "time",       "unit": "ms",  "baseline": 1000 },
+    "disk_small_io":{ "type": "time",       "unit": "ms",  "baseline": 2000 },
+
+    "network_ping": { "type": "time",       "unit": "ms",  "baseline": 100 },
+    "http_head":    { "type": "time",       "unit": "ms",  "baseline": 200 },
+
+    "disk_seq_write": { "type": "throughput", "unit": "MB/s", "baseline": 300.0 },
+    "disk_seq_read":  { "type": "throughput", "unit": "MB/s", "baseline": 500.0 },
+    "host_io":        { "type": "throughput", "unit": "MB/s", "baseline": 300.0 },
+    "docker_io":      { "type": "throughput", "unit": "MB/s", "baseline": 100.0 },
+
+    "gpu_opencl":     { "type": "throughput", "unit": "GB/s", "baseline": 50.0 }
+  }
+
+}
