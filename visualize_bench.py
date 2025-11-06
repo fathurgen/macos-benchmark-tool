@@ -140,19 +140,27 @@ def main():
 
         # compute perf percent
         perf_pct = None
+        score_metric = None
         if used_baseline:
             if used_baseline.get("type") == "throughput" and median_thr_f is not None and used_baseline.get("baseline"):
                 perf_pct = (median_thr_f / float(used_baseline["baseline"])) * 100.0
+                score_metric = max(0, min(100, int(round(perf_pct))))
             elif used_baseline.get("type") == "time" and median_ms_f is not None and float(median_ms_f) > 0:
                 perf_pct = (float(used_baseline["baseline"]) / median_ms_f) * 100.0
+                score_metric = max(0, min(100, int(round(perf_pct))))
+
+        # label: metric:detail jika detail ada, jika tidak hanya metric
+        label = metric if not detail or str(detail).lower() == "none" else f"{metric}:{detail}"
 
         rows.append({
             "metric": metric,
             "detail": detail,
+            "label": label,
             "median_ms": median_ms_f,
             "median_throughput_MBps": median_thr_f,
             "baseline": used_baseline,
-            "perf_pct": round(perf_pct,2) if perf_pct is not None else None
+            "perf_pct": round(perf_pct,2) if perf_pct is not None else 0.0,
+            "score_metric": score_metric if score_metric is not None else 0
         })
 
     df = pd.DataFrame(rows)
@@ -162,8 +170,8 @@ def main():
     # --- Plot 1: perf_pct bar ---
     png1 = os.path.join(outdir, "comparison_percent.png")
     if df_sorted['perf_pct'].notna().any():
-        labels = (df_sorted['metric'] + ":" + df_sorted['detail']).tolist()
-        vals = df_sorted['perf_pct'].fillna(0).tolist()
+        labels = df_sorted['label'].tolist()
+        vals = df_sorted['perf_pct'].tolist()
         plot_and_save_bar(labels, vals, "Performance (% of baseline)", "Performance % vs Baseline (100% = baseline)", png1)
     else:
         png1 = None
@@ -246,16 +254,11 @@ def main():
     else:
         png3 = None
 
-    # --- Plot 4: Score bar (if score exists in input summary structure) ---
+    # --- Plot 4: Score bar (diambil dari perbandingan baseline, bukan field score) ---
     score_png = os.path.join(outdir, "scores_bar.png")
-    # some summary inputs may include 'score' per metric, check and plot if present
-    scores_available = []
-    for metric, v in summary.items():
-        if isinstance(v, dict) and "score" in v:
-            scores_available.append((metric, v.get("score")))
-    if scores_available:
-        labels = [f"{m}" for m,_ in scores_available]
-        values = [ (s if s is not None else 0) for _,s in scores_available ]
+    labels = df_sorted['label'].tolist()
+    values = df_sorted['score_metric'].tolist()
+    if any(values):
         plot_and_save_bar(labels, values, "Score (0-100)", "Benchmark Score per Metric", score_png)
     else:
         score_png = None

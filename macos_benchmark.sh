@@ -47,7 +47,7 @@ echo "Running benchmark iterations: $ITER ... (workdir=$WORKDIR)"
 for i in $(seq 1 $ITER); do
   echo "Iteration $i/$ITER"
 
-  # CPU single
+  echo "Testing CPU single core..."
   START=$(timestamp_ms)
   $PYTHON - <<'PY' >/dev/null 2>&1
 s=0
@@ -59,7 +59,7 @@ PY
   MS=$((END-START))
   echo "cpu_single,py_loop,$i,$MS," >> "$TMP"
 
-  # CPU multi
+  echo "Testing CPU multi core..."
   START=$(timestamp_ms)
   for _ in $(seq 1 "$CPU_WORKERS"); do
     $PYTHON - <<'PY' >/dev/null 2>&1 &
@@ -74,7 +74,7 @@ PY
   MS=$((END-START))
   echo "cpu_multi,py_parallel,$i,$MS," >> "$TMP"
 
-  # mem write (~256MB allocate)
+  echo "Testing memory write..."
   START=$(timestamp_ms)
   $PYTHON - <<'PY' >/dev/null 2>&1
 b = bytearray(256 * 1024 * 1024)
@@ -86,7 +86,7 @@ PY
   MS=$((END-START))
   echo "mem_write,alloc_write_256MB,$i,$MS," >> "$TMP"
 
-  # disk seq write
+  echo "Testing disk sequential write..."
   OUTFILE="$WORKDIR/seq_write_${i}.bin"
   START=$(timestamp_ms)
   dd if=/dev/zero of="$OUTFILE" bs=1m count="$DD_SIZE_MB" >/dev/null 2>&1 || true
@@ -96,7 +96,7 @@ PY
   echo "disk_seq_write,dd_${DD_SIZE_MB}MB_write,$i,$MS,${MBPS} MB/s" >> "$TMP"
   rm -f "$OUTFILE"
 
-  # disk seq read
+  echo "Testing disk sequential read..."
   INFILE="$WORKDIR/seq_read_${i}.bin"
   dd if=/dev/zero of="$INFILE" bs=1m count="$DD_SIZE_MB" >/dev/null 2>&1 || true
   sync
@@ -108,7 +108,7 @@ PY
   echo "disk_seq_read,dd_${DD_SIZE_MB}MB_read,$i,$MS,${MBPS} MB/s" >> "$TMP"
   rm -f "$INFILE"
 
-  # small file I/O
+  echo "Testing disk small file I/O..."
   mkdir -p "$WORKDIR/smallio"
   START=$(timestamp_ms)
   idx=0
@@ -121,7 +121,7 @@ PY
   echo "disk_small_io,create_${SMALL_IO_FILES}_files,$i,$MS," >> "$TMP"
   rm -rf "$WORKDIR/smallio"
 
-  # host fs write
+  echo "Testing host filesystem write..."
   START=$(timestamp_ms)
   dd if=/dev/zero of="$WORKDIR/host_io_test_${i}.bin" bs=1m count="$DD_SIZE_MB" >/dev/null 2>&1 || true
   END=$(timestamp_ms)
@@ -130,8 +130,8 @@ PY
   echo "host_io,dd_${DD_SIZE_MB}MB_write,$i,$MS,${MBPS} MB/s" >> "$TMP"
   rm -f "$WORKDIR/host_io_test_${i}.bin"
 
-  # docker I/O (if docker)
   if command -v docker >/dev/null 2>&1; then
+    echo "Testing docker I/O..."
     START=$(timestamp_ms)
     docker run --rm -v "$PWD":/work -w /work alpine sh -c "dd if=/dev/zero of=/work/docker_io_test.bin bs=1M count=${DD_SIZE_MB} oflag=direct >/dev/null 2>&1" || true
     END=$(timestamp_ms)
@@ -141,8 +141,8 @@ PY
     rm -f docker_io_test.bin || true
   fi
 
-  # network ping (4 packets)
   if command -v ping >/dev/null 2>&1; then
+    echo "Testing network ping..."
     START=$(timestamp_ms)
     ping -c 4 8.8.8.8 >/dev/null 2>&1 || true
     END=$(timestamp_ms)
@@ -150,8 +150,8 @@ PY
     echo "network_ping,ping_4packets,$i,$MS," >> "$TMP"
   fi
 
-  # http head
   if command -v curl >/dev/null 2>&1; then
+    echo "Testing HTTP HEAD..."
     START=$(timestamp_ms)
     curl -I -s https://www.google.com >/dev/null 2>&1 || true
     END=$(timestamp_ms)
@@ -159,7 +159,7 @@ PY
     echo "http_head,google_head,$i,$MS," >> "$TMP"
   fi
 
-  # GPU opencl attempt: run pyopencl microbenchmark if available
+  echo "Testing GPU OpenCL..."
   TMPOUT=$(mktemp)
   $PYTHON - <<'PY' >"$TMPOUT" 2>/dev/null || true
 try:
@@ -279,6 +279,5 @@ with open(out, "w") as f:
 print("Wrote JSON to", out)
 PY
 )
-
 rm -f "$TMP"
 echo "done. output -> $OUT"
