@@ -46,7 +46,6 @@ Benchmark otomatis untuk mengukur performa MacBook dan membandingkan hasil denga
 > Membuat baseline dari hasil benchmark anda:
 >
 > Anda dapat membuat baseline dari hasil benchmark anda:
-> Jangan lupa tutup venv jika anda menggunakan venv
 > ```sh
 > python3 convert_bench_to_baseline.py output/bench_result.json baseline/my_baseline.json 
 > ```
